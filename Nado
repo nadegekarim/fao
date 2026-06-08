@@ -1,0 +1,141 @@
+<Div xmlns="http://e-i.com/devb/webxforms"
+     xmlns:e="http://e-i.com/ergo/v3"
+     xmlns:d="http://e-i.com/devb/devbooster"
+     xmlns:my="http://e-i.com/AEN3_TALENT">
+
+    <e:Table Aria.Role="presentation" Type="Input" Width="100%">
+
+        <e:Colgroup>
+            <e:Col Css.Width="30%" />
+            <e:Col Css.Width="70%" />
+        </e:Colgroup>
+
+        <d:Foreach Nodeset="ChampsList/ChampsVM">
+
+            <!-- Variable logique commune -->
+            <d:Var Name="CanShow"
+                   ValueExpr="(dbtboolean(../../IsPersonnalise) and Option='O') or ((IsVisible='O' and Option='O') or Option='N')" />
+
+            <!-- Bloc information -->
+            <d:If ConditionExpr="dbtboolean(ShowInfo)">
+                <e:Tr>
+                    <e:Td Class="ei-saisie__th" Colspan="2">
+
+                        <d:If ConditionExpr="$CanShow">
+
+                            <d:If ConditionExpr="Type_Cpl='INFO'">
+                                <Strong>
+                                    <e:Output Ref="Libelle2"/>
+                                </Strong>
+
+                                <d:If.Else>
+                                    <e:Output Ref="Libelle2"/>
+
+                                    <d:If ConditionExpr="Oblig='O'">
+                                        <Span Class="oblig">*</Span>
+                                    </d:If>
+                                </d:If.Else>
+
+                            </d:If>
+
+                        </d:If>
+
+                    </e:Td>
+                </e:Tr>
+            </d:If>
+
+            <!-- Champ principal -->
+            <e:Tr>
+
+                <!-- Label -->
+                <e:Td Class="ei-saisie__th">
+
+                    <d:If ConditionExpr="$CanShow and AffichCol!='N'">
+
+                        <d:If ConditionExpr="Type_Cpl='LIBRECAP'">
+                            <e:Output Ref="LibRecap"/>
+
+                            <d:If.Else>
+                                <e:Output Ref="Libelle"/>
+                            </d:If.Else>
+                        </d:If>
+
+                        <d:If ConditionExpr="Oblig='O'">
+                            <Span Class="oblig">*</Span>
+                        </d:If>
+
+                        <d:If ConditionExpr="Libelle2!='' and Type_Cpl!='INFO' and Type_Cpl!='LIBRECAP'">
+                            <e:Hint Type="Information">
+                                <e:Output Ref="Libelle2"/>
+                            </e:Hint>
+                        </d:If>
+
+                    </d:If>
+
+                </e:Td>
+
+                <!-- Champ -->
+                <e:Td>
+
+                    <d:If ConditionExpr="$CanShow">
+
+                        <!-- Mode personnalisé -->
+                        <d:If ConditionExpr="dbtboolean(../../IsPersonnalise)">
+                            <my:GenericPersonnalise/>
+
+                            <d:If.Else>
+
+                                <!-- Cas collaborateur -->
+                                <d:If ConditionExpr="
+                                    (Auteur='B')
+                                    or (Auteur='C' and /Data/IsCollaborateur='O')
+                                    or (Auteur='M' and /Data/IsCollaborateur!='O')">
+
+                                    <my:GenericTypeChamps/>
+
+                                    <d:If.Else>
+
+                                        <!-- Gestion output -->
+                                        <d:If ConditionExpr="
+                                            dbtboolean(../../IsApercu)
+                                            or Type!='CX' and Type!='BO'">
+
+                                            <my:GenericTypeChampsOutput/>
+
+                                            <d:If.Else>
+
+                                                <d:If ConditionExpr="
+                                                    (Auteur='C' and dbtboolean(/Data/IsPreparedCollaborator))
+                                                    or (Auteur='M' and dbtboolean(/Data/IsRealised))">
+
+                                                    <my:GenericTypeChampsOutput/>
+
+                                                    <d:If.Else>
+                                                        <my:GenericTypeChamps/>
+                                                    </d:If.Else>
+
+                                                </d:If>
+
+                                            </d:If.Else>
+
+                                        </d:If>
+
+                                    </d:If.Else>
+
+                                </d:If>
+
+                            </d:If.Else>
+
+                        </d:If>
+
+                    </d:If>
+
+                </e:Td>
+
+            </e:Tr>
+
+        </d:Foreach>
+
+    </e:Table>
+
+</Div>
