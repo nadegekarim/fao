@@ -1,87 +1,80 @@
 <d:Switch TestValueExpr="Auteur">
 
-				<d:Case Value="B">
-					<d:If ConditionExpr="(dbtboolean(../../IsPersonnalise) and Option='O')">
-						<my:GenericPersonnalise/>
-						<d:If.Else>
-							<d:If ConditionExpr="(IsVisible ='O' and Option='O') or Option ='N'">
-								<my:GenericTypeChamps/>
-							</d:If>
-						</d:If.Else>
-					</d:If>
-					
-				</d:Case>
+    <!-- Cas B : Toujours le même comportement standard -->
+    <d:Case Value="B">
+        <d:If ConditionExpr="dbtboolean(../../IsPersonnalise) and Option='O'">
+            <my:GenericPersonnalise/>
+            <d:If.Else>
+                <d:If ConditionExpr="(IsVisible='O' and Option='O') or Option='N'">
+                    <my:GenericTypeChamps/>
+                </d:If>
+            </d:If.Else>
+        </d:If>
+    </d:Case>
 
-				<d:Case Value="C">
-					<d:If ConditionExpr="/Data/IsCollaborateur ='O'">
-						<d:If ConditionExpr="(dbtboolean(../../IsPersonnalise) and Option='O')">
-							<my:GenericPersonnalise/>
-							<d:If.Else>
-								<d:If ConditionExpr="(IsVisible ='O' and Option='O') or Option ='N'">
-									<my:GenericTypeChamps/>
-								</d:If>
-							</d:If.Else>
-						</d:If>
-						<d:If.Else>
-							<d:If ConditionExpr="(dbtboolean(../../IsPersonnalise) and Option='O')">
-								<my:GenericPersonnalise/>
-								<d:If.Else>
-									<d:If ConditionExpr="(IsVisible ='O' and Option='O') or Option ='N'">
-										<d:If ConditionExpr="dbtboolean(../../IsPersonnalise) or dbtboolean(../../IsApercu)">
-										<my:GenericTypeChamps/>
-										<d:If.Else>
-											<d:If ConditionExpr="Type ='CX' or Type ='BO'">
-												<d:If ConditionExpr="dbtboolean(/Data/IsPreparedCollaborator)">
-												<my:GenericTypeChampsOutput/>
-												<d:If.Else>
-													<my:GenericTypeChamps/>
-												</d:If.Else>
-											   </d:If>
-												<d:If.Else>
-													<my:GenericTypeChampsOutput/>
-												</d:If.Else>
-											</d:If>
-										</d:If.Else>
-										</d:If>
-									</d:If>
-								</d:If.Else>
-							</d:If>
-							
-						</d:If.Else>
-					</d:If>
-				</d:Case>
+    <!-- Cas C : Collaborateur ou non, même branche IsPersonnalise,
+                 mais la branche "sinon non-personnalisé" diffère selon IsCollaborateur -->
+    <d:Case Value="C">
+        <d:If ConditionExpr="dbtboolean(../../IsPersonnalise) and Option='O'">
+            <my:GenericPersonnalise/>
+            <d:If.Else>
+                <d:If ConditionExpr="(IsVisible='O' and Option='O') or Option='N'">
+                    <d:If ConditionExpr="/Data/IsCollaborateur='O'">
+                        <!-- Collaborateur : accès direct sans restriction supplémentaire -->
+                        <my:GenericTypeChamps/>
+                        <d:If.Else>
+                            <!-- Non-collaborateur : restreint selon IsApercu, IsPreparedCollaborator, Type -->
+                            <d:If ConditionExpr="dbtboolean(../../IsApercu)">
+                                <my:GenericTypeChamps/>
+                                <d:If.Else>
+                                    <d:If ConditionExpr="Type='CX' or Type='BO'">
+                                        <d:If ConditionExpr="dbtboolean(/Data/IsPreparedCollaborator)">
+                                            <my:GenericTypeChampsOutput/>
+                                            <d:If.Else>
+                                                <my:GenericTypeChamps/>
+                                            </d:If.Else>
+                                        </d:If>
+                                        <d:If.Else>
+                                            <my:GenericTypeChampsOutput/>
+                                        </d:If.Else>
+                                    </d:If>
+                                </d:If.Else>
+                            </d:If>
+                        </d:If.Else>
+                    </d:If>
+                </d:If>
+            </d:If.Else>
+        </d:If>
+    </d:Case>
 
-				<d:Case Value="M">
-					<d:If ConditionExpr="/Data/IsCollaborateur !='O'">
-						<d:If ConditionExpr="(dbtboolean(../../IsPersonnalise) and Option='O')">
-							<my:GenericPersonnalise/>
-							<d:If.Else>
-								<d:If ConditionExpr="(IsVisible ='O' and Option='O') or Option ='N'">
-									<my:GenericTypeChamps/>
-								</d:If>
-							</d:If.Else>
-						</d:If>
-						<d:If.Else>
-							<d:If ConditionExpr="(dbtboolean(../../IsPersonnalise) and Option='O')">
-								<my:GenericPersonnalise/>
-								<d:If.Else>
-									<d:If ConditionExpr="(IsVisible ='O' and Option='O') or Option ='N')">
-										<d:If ConditionExpr="Type ='CX' or Type ='BO'">
-											<d:If ConditionExpr="dbtboolean(/Data/IsRealised)">
-												<my:GenericTypeChampsOutput/>
-												<d:If.Else>
-													<my:GenericTypeChamps/>
-												</d:If.Else>
-											</d:If>
-											<d:If.Else>
-												<my:GenericTypeChampsOutput/>
-											</d:If.Else>
-										</d:If>
-									</d:If>
-								</d:If.Else>
-							</d:If>
-						</d:If.Else>
-					</d:If>
-				</d:Case>
+    <!-- Cas M : Miroir de C, mais conditionné par IsRealised au lieu de IsPreparedCollaborator,
+                 et sans la garde IsApercu -->
+    <d:Case Value="M">
+        <d:If ConditionExpr="dbtboolean(../../IsPersonnalise) and Option='O'">
+            <my:GenericPersonnalise/>
+            <d:If.Else>
+                <d:If ConditionExpr="(IsVisible='O' and Option='O') or Option='N'">
+                    <d:If ConditionExpr="/Data/IsCollaborateur='O'">
+                        <!-- Collaborateur : restreint selon IsRealised et Type -->
+                        <d:If ConditionExpr="Type='CX' or Type='BO'">
+                            <d:If ConditionExpr="dbtboolean(/Data/IsRealised)">
+                                <my:GenericTypeChampsOutput/>
+                                <d:If.Else>
+                                    <my:GenericTypeChamps/>
+                                </d:If.Else>
+                            </d:If>
+                            <d:If.Else>
+                                <my:GenericTypeChampsOutput/>
+                            </d:If.Else>
+                        </d:If>
+                        <d:If.Else>
+                            <!-- Non-collaborateur : accès direct sans restriction supplémentaire -->
+                            <my:GenericTypeChamps/>
+                        </d:If.Else>
+                    </d:If>
+                </d:If>
+            </d:If.Else>
+        </d:If>
+    </d:Case>
 
-</d:Switch>
+</d:Switch>							
